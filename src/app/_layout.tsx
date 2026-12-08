@@ -15,8 +15,10 @@ import { ThemeProvider, useTheme } from "../lib/theme-context";
 import { UpdateProvider } from "../lib/update-store";
 import { UpdatePrompt } from "../components/UpdatePrompt";
 import { BackupBootstrap } from "../components/BackupBootstrap";
+import { NextClassNotifier } from "../components/NextClassNotifier";
 import { GlassBackdrop } from "../components/GlassBackdrop";
 import { AppLockProvider } from "../lib/app-lock";
+import { initWallpaper } from "../lib/wallpaper";
 
 function AgreementGuard() {
   const pathname = usePathname();
@@ -106,6 +108,7 @@ export default function RootLayout() {
 
 function ThemedRoot() {
   const { colors, scheme, glass, glassBase } = useTheme();
+  React.useEffect(() => { void initWallpaper(); }, []);
   const navTheme = useMemo(() => {
     const base = scheme === "dark" ? DarkTheme : DefaultTheme;
     return {
@@ -150,6 +153,7 @@ function ThemedRoot() {
               <GlobalSearchShortcut />
               <AgreementGuard />
               <BackupBootstrap />
+              <NextClassNotifier />
               <NotificationBridge />
               <UpdatePrompt />
               <Stack
@@ -171,6 +175,9 @@ function ThemedRoot() {
                 <Stack.Screen name="legal" options={{ ...headerOptions, title: "协议" }} />
                 <Stack.Screen name="about-you" options={{ ...headerOptions, title: "关于你" }} />
                 <Stack.Screen name="search" options={{ ...headerOptions, title: "搜索" }} />
+                <Stack.Screen name="ocr-import" options={{ ...headerOptions, title: "截图识别" }} />
+                <Stack.Screen name="mini" options={{ headerShown: false }} />
+                <Stack.Screen name="watch" options={{ headerShown: false }} />
                 <Stack.Screen name="materials" options={{ ...headerOptions, title: "课程资料柜" }} />
                 <Stack.Screen name="stats" options={{ ...headerOptions, title: "学习统计" }} />
                 <Stack.Screen name="developer" options={{ ...headerOptions, title: "开发者选项" }} />

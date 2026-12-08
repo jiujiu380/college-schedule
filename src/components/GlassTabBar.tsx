@@ -10,6 +10,7 @@ import { useTheme } from "../lib/theme-context";
 const META: Record<string, { label: string; active: keyof typeof Ionicons.glyphMap; idle: keyof typeof Ionicons.glyphMap }> = {
   home: { label: "主站", active: "home", idle: "home-outline" },
   schedule: { label: "课表", active: "grid", idle: "grid-outline" },
+  market: { label: "美化", active: "color-palette", idle: "color-palette-outline" },
   tools: { label: "工具", active: "apps", idle: "apps-outline" },
   settings: { label: "我的", active: "person", idle: "person-outline" },
 };

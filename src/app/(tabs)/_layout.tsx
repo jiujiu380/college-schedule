@@ -47,6 +47,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="market"
+        options={{
+          title: "美化",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? "color-palette" : "color-palette-outline"} color={String(color)} size={20} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="tools"
         options={{
           title: "工具",

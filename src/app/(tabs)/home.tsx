@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FadeIn } from "../../components/Anim";
@@ -16,6 +16,8 @@ import { weekOfDate } from "../../lib/timetables";
 import { Course } from "../../lib/schedule";
 import { Announcement, fetchAnnouncements, htmlToText } from "../../lib/site-api";
 import { loadQuote } from "../../lib/quote";
+import { WallpaperBackdrop } from "../../components/WallpaperBackdrop";
+import { WallpaperId, getWallpaper, subscribeWallpaper } from "../../lib/wallpaper";
 import { Exam, countdown, examTime, loadExams } from "../../lib/exams";
 import { Colors } from "../../theme";
 
@@ -29,6 +31,9 @@ export default function HomeScreen() {
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const [quote, setQuote] = useState("");
   const [nearestExam, setNearestExam] = useState<Exam | null>(null);
+  const [wallpaper, setWallpaper] = useState<WallpaperId>(getWallpaper());
+
+  useEffect(() => subscribeWallpaper(setWallpaper), []);
   const { start: startTour } = useTour();
   const { refreshing, refresh } = useGlobalRefresh();
 
@@ -104,8 +109,10 @@ export default function HomeScreen() {
   const nextCourse = todayList.find((c) => toMin(periods[c.startPeriod - 1]?.start) > nowMin);
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <WallpaperBackdrop id={wallpaper} scheme={scheme} />
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
+      style={{ flex: 1, backgroundColor: "transparent" }}
       contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: 112 }}
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.brand} colors={[colors.brand]} />}
@@ -251,6 +258,7 @@ export default function HomeScreen() {
 
 
     </ScrollView>
+    </View>
   );
 }
 

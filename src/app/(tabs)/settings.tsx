@@ -8,6 +8,7 @@ import { cancelAllReminders, ensureNotifyPermission, getLeadMinutes, isNotifyEna
 import { useSchedule } from "../../lib/schedule-store";
 import { setAccent } from "../../lib/accent";
 import { useAppLock } from "../../lib/app-lock";
+import { cancelNextClassNotification, isNextClassNotifyEnabled, refreshNextClassNotification, setNextClassNotifyEnabled } from "../../lib/next-class";
 import { AccountUser, getCachedAccount, refreshAccount } from "../../lib/account";
 import { getSiteBase } from "../../lib/site-api";
 import * as Notifications from "expo-notifications";
@@ -48,12 +49,35 @@ export default function SettingsScreen() {
   }, [account?.avatar]);
   const [notify, setNotify] = useState(false);
   const [lead, setLead] = useState(10);
+  const [nextClassNotify, setNextClassNotify] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     isNotifyEnabled().then(setNotify);
     getLeadMinutes().then(setLead);
+    isNextClassNotifyEnabled().then(setNextClassNotify);
   }, []);
+
+  const onToggleNextClass = async (on: boolean) => {
+    if (Platform.OS !== "android") {
+      Alert.alert("暂不支持", "常驻下一节课通知目前仅支持 Android。");
+      return;
+    }
+    if (on) {
+      const granted = await ensureNotifyPermission();
+      if (!granted) {
+        Alert.alert("通知权限未开启", "请允许通知后再开启常驻提醒。");
+        return;
+      }
+      await setNextClassNotifyEnabled(true);
+      await refreshNextClassNotification(activeTable);
+      setNextClassNotify(true);
+    } else {
+      await setNextClassNotifyEnabled(false);
+      await cancelNextClassNotification();
+      setNextClassNotify(false);
+    }
+  };
 
   const onToggleNotify = async (next: boolean) => {
     if (Platform.OS === "web") {
@@ -225,6 +249,13 @@ export default function SettingsScreen() {
             <Text style={styles.rowSub}>本地通知，无需后台常驻</Text>
           </View>
           <Switch value={notify} onValueChange={onToggleNotify} disabled={busy} trackColor={{ true: colors.brand, false: colors.line }} thumbColor={notify ? "#FFFFFF" : colors.faint} />
+        </View>
+        <View style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.line }]}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={styles.rowLabel}>常驻下一节课</Text>
+            <Text style={styles.rowSub}>通知栏显示下一节与剩余时间</Text>
+          </View>
+          <Switch value={nextClassNotify} onValueChange={onToggleNextClass} trackColor={{ true: colors.brand, false: colors.line }} thumbColor={nextClassNotify ? "#FFFFFF" : colors.faint} />
         </View>
         <View style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.line }]}>
           <Text style={styles.rowLabel}>提前量</Text>

@@ -123,6 +123,14 @@ export default function ImportScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenStatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <Pressable style={styles.ocrBar} onPress={() => router.push("/ocr-import")}>
+        <Ionicons name="scan-outline" size={16} color={colors.brand} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.ocrTitle}>截图识别课表</Text>
+          <Text style={styles.ocrSub}>不想找源码？选一张课表截图自动识别</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={14} color={colors.faint} />
+      </Pressable>
       <View style={styles.tabs}>
         {tabs.map((t) => (
           <Pressable key={t.key} onPress={() => { setTab(t.key); reset(); }} style={[styles.tab, tab === t.key && styles.tabActive]}>
@@ -357,6 +365,9 @@ const stylesBtn = StyleSheet.create({
 
 const makeStyles = (colors: Colors) =>
   StyleSheet.create({
+    ocrBar: { flexDirection: "row", alignItems: "center", gap: 9, marginHorizontal: 16, marginTop: 8, marginBottom: 2, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.brandSoft, borderWidth: 1, borderColor: colors.infoBorder },
+    ocrTitle: { fontSize: 12.5, fontWeight: "600", color: colors.ink },
+    ocrSub: { fontSize: 9.5, color: colors.faint, marginTop: 2 },
     tabs: { flexDirection: "row", gap: 6, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
     tab: { flex: 1, height: 32, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", backgroundColor: colors.chipBg },
     tabActive: { backgroundColor: colors.brandSoft },

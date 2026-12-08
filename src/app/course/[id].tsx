@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Calendar from "expo-calendar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { CourseEditor } from "../../components/CourseEditor";
 import { ScreenStatusBar } from "../../components/ScreenStatusBar";
 import { useSchedule } from "../../lib/schedule-store";
 import { Homework, addHomework, deleteHomework, loadHomework, occurrenceDate, toggleHomework } from "../../lib/homework";
 import { CourseMove } from "../../lib/timetables";
+import { courseOccurrencesFor } from "../../lib/export-schedule";
 import { useTheme } from "../../lib/theme-context";
 import { WEEKDAYS } from "../../lib/time";
 import { Colors, radius } from "../../theme";
@@ -84,6 +86,40 @@ export default function CourseDetail() {
     Alert.alert("已调课", `第 ${week} 周的这节课已移到第 ${targetWeek} 周 周${WEEKDAYS[targetWeekday - 1]}。`);
   };
 
+  const addToCalendar = async () => {
+    if (Platform.OS === "web") {
+      Alert.alert("电脑端", "请在手机端使用「加入系统日历」，或到导出页生成 .ics。");
+      return;
+    }
+    try {
+      const perm = await Calendar.requestCalendarPermissionsAsync();
+      if (perm.status !== "granted") {
+        Alert.alert("没有日历权限", "请在系统设置中允许访问日历。");
+        return;
+      }
+      const calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+      const target = calendars.find((x) => x.allowsModifications) ?? calendars[0];
+      if (!target) {
+        Alert.alert("没有可用日历", "请先在系统日历中创建一个日历。");
+        return;
+      }
+      const occurrences = courseOccurrencesFor(activeTable, course);
+      for (const o of occurrences) {
+        await Calendar.createEventAsync(target.id, {
+          title: o.title,
+          startDate: o.start,
+          endDate: o.end,
+          location: o.location,
+          notes: o.notes,
+          timeZone: "Asia/Shanghai",
+        });
+      }
+      Alert.alert("已加入日历", `「${course.name}」整学期 ${occurrences.length} 次课已写入系统日历。`);
+    } catch (e) {
+      Alert.alert("加入失败", String(e instanceof Error ? e.message : e));
+    }
+  };
+
   const undoMove = () => {
     if (!move) return;
     updateTable({ moves: (activeTable.moves ?? []).filter((m) => m.id !== move.id) });
@@ -134,6 +170,11 @@ export default function CourseDetail() {
           <Text style={styles.extraText}>资料</Text>
         </Pressable>
       </View>
+
+      <Pressable style={styles.calendarBtn} onPress={addToCalendar}>
+        <Ionicons name="calendar-outline" size={16} color={colors.brand} />
+        <Text style={styles.calendarText}>加入系统日历（整学期）</Text>
+      </Pressable>
 
       <View style={styles.actionRow}>
         <Pressable style={styles.editBtn} onPress={() => setEditing(true)}>
@@ -282,6 +323,8 @@ const makeStyles = (colors: Colors) =>
     editText: { color: colors.brand, fontSize: 13.5, fontWeight: "600" },
     deleteBtn: { flex: 1, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.danger, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 },
     deleteText: { color: colors.danger, fontSize: 13.5, fontWeight: "600" },
+    calendarBtn: { marginTop: 12, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.infoBorder, backgroundColor: colors.brandSoft, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+    calendarText: { fontSize: 12.5, color: colors.brand, fontWeight: "600" },
     extraRow: { flexDirection: "row", gap: 10, marginTop: 18 },
     extraBtn: { flex: 1, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.infoBorder, backgroundColor: colors.brandSoft, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
     extraText: { fontSize: 12, color: colors.brand, fontWeight: "600" },

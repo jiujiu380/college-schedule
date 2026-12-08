@@ -1,5 +1,6 @@
 import { Period } from "./time";
 import { Timetable } from "./timetables";
+import { Course } from "./schedule";
 import { presetById, tintFor } from "./theme-presets";
 
 export type ExportOccurrence = {
@@ -41,12 +42,11 @@ export function weekRange(table: Timetable, week: number): string {
   return sm + "/" + start.getDate() + " - " + em + "/" + end.getDate();
 }
 
-export function courseOccurrences(table: Timetable): ExportOccurrence[] {
+export function courseOccurrencesFor(table: Timetable, course: Course): ExportOccurrence[] {
   const out: ExportOccurrence[] = [];
   const [y, m, d] = table.startDate.split("-").map(Number);
   const base = new Date(y, (m ?? 1) - 1, d ?? 1);
-  for (const course of table.courses) {
-    for (const week of course.weeks) {
+  for (const week of course.weeks) {
       const day = new Date(base);
       day.setDate(day.getDate() + (week - 1) * 7 + (course.weekday - 1));
       const s = parseTime(table.periods[course.startPeriod - 1]?.start);
@@ -61,9 +61,12 @@ export function courseOccurrences(table: Timetable): ExportOccurrence[] {
         location: course.location,
         notes: [course.teacher ? "教师：" + course.teacher : "", "周次：" + week].filter(Boolean).join("\n"),
       });
-    }
   }
   return out;
+}
+
+export function courseOccurrences(table: Timetable): ExportOccurrence[] {
+  return table.courses.flatMap((course) => courseOccurrencesFor(table, course));
 }
 
 function esc(value: string): string {
