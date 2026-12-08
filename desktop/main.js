@@ -62,7 +62,7 @@ function createMainWindow() {
     return { action: "deny" };
   });
   mainWindow.on("close", (event) => {
-    if (!quitting) {
+    if (!quitting && tray) {
       event.preventDefault();
       mainWindow.hide();
     }

@@ -58,18 +58,24 @@ export function parseOcrTimetable(lines: OcrLine[], totalWeeks = 16): OcrCourse[
   periods.sort((a, b) => a.y - b.y);
 
   const headerY = Math.min(...dayLines.map((d) => d.y));
+  const firstPeriodY = periods[0].y;
+  const lastPeriodY = periods[periods.length - 1].y;
+  const leftBound = days[0].x - 100;
+  const rightBound = days[days.length - 1].x + 100;
   const groups = new Map<string, { day: number; period: number; texts: string[] }>();
 
   for (const line of usable) {
     const text = (line.LineText ?? "").replace(/\s+/g, " ").trim();
-    if (!text || text.length < 2) continue;
+    if (!text || text.length < 2 || text.length > 24) continue;
     if (/周[一二三四五六日天]|星期[一二三四五六日天]/.test(text) && text.length <= 4) continue;
     if (/^第?\d{1,2}节/.test(text)) continue;
-    if (/节次|课程表|星期|周次|教师|教室|时间|上午|下午/.test(text)) continue;
+    if (/^\d{1,2}:\d{2}/.test(text) || /^\d+$/.test(text) || /^[\d\s:.,/\-]+$/.test(text)) continue;
+    if (/节次|课程表|星期|周次|教师|教室|时间|上午|下午|导出|滑动|查看|完整|高清版|日历|加入系统|文件|共\s*\d+\s*节/.test(text)) continue;
     const c = center(line);
-    if (c.y <= headerY - 4) continue;
+    if (c.y <= headerY - 4 || c.y < firstPeriodY - 10 || c.y > lastPeriodY + 70) continue;
+    if (c.x < leftBound || c.x > rightBound) continue;
     const day = days.reduce((best, d) => (Math.abs(d.x - c.x) < Math.abs(best.x - c.x) ? d : best), days[0]);
-    if (Math.abs(day.x - c.x) > 120) continue;
+    if (Math.abs(day.x - c.x) > 150) continue;
     const period = periods.reduce((best, p) => (Math.abs(p.y - c.y) < Math.abs(best.y - c.y) ? p : best), periods[0]);
     const key = day.day + "-" + period.period;
     const g = groups.get(key) ?? { day: day.day, period: period.period, texts: [] };
