@@ -69,7 +69,7 @@ export default function SettingsScreen() {
           Alert.alert("通知权限未开启", "请在系统设置中允许发送通知后重试。");
           return;
         }
-        const count = await scheduleClassReminders(courses, periods, { days: 14, leadMinutes: lead });
+        const count = await scheduleClassReminders(courses, periods, { days: 14, leadMinutes: lead, startDate: activeTable.startDate, totalWeeks: activeTable.totalWeeks });
         await setNotifyEnabled(true);
         setNotify(true);
         Alert.alert("已开启", `已按提前 ${lead} 分钟排期 ${count} 条提醒。`);
@@ -87,7 +87,7 @@ export default function SettingsScreen() {
     setLead(v);
     await setLeadMinutes(v);
     if (notify) {
-      await scheduleClassReminders(courses, periods, { days: 14, leadMinutes: v });
+      await scheduleClassReminders(courses, periods, { days: 14, leadMinutes: v, startDate: activeTable.startDate, totalWeeks: activeTable.totalWeeks });
       Alert.alert("已更新", `提醒提前量改为 ${v} 分钟，已重新排期。`);
     }
   };

@@ -84,7 +84,7 @@ export default function BackgroundScreen() {
         return;
       }
       const lead = await getLeadMinutes();
-      const count = await scheduleClassReminders(activeTable.courses.length ? activeTable.courses : courses, activeTable.periods.length ? activeTable.periods : periods, { leadMinutes: lead });
+      const count = await scheduleClassReminders(activeTable.courses.length ? activeTable.courses : courses, activeTable.periods.length ? activeTable.periods : periods, { leadMinutes: lead, startDate: activeTable.startDate, totalWeeks: activeTable.totalWeeks });
       await refresh();
       Alert.alert("已恢复提醒", "重新排期了 " + count + " 条上课提醒（未来 14 天）。");
     } catch (e) {

@@ -72,7 +72,7 @@ export async function ensureNotifyPermission(): Promise<boolean> {
   return Boolean(req.granted);
 }
 
-export type ReminderOptions = { days?: number; leadMinutes?: number };
+export type ReminderOptions = { days?: number; leadMinutes?: number; startDate?: string; totalWeeks?: number };
 
 /**
  * 按作息表（夏季/秋季）为未来若干天的课程排本地提醒。
@@ -88,11 +88,20 @@ export async function scheduleClassReminders(
   const lead = options.leadMinutes ?? 10;
   const now = new Date();
   let count = 0;
+  let termStart: Date | undefined;
+  if (options.startDate) {
+    const [y, m, d] = options.startDate.split("-").map(Number);
+    if (Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d)) {
+      termStart = new Date(y, m - 1, d);
+    }
+  }
 
   for (let i = 0; i < days; i++) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     const weekday = day.getDay() === 0 ? 7 : day.getDay();
-    const week = weekOf(day);
+    const week = termStart ? weekOf(day, termStart) : weekOf(day);
+    if (week < 1) continue;
+    if (options.totalWeeks && week > options.totalWeeks) continue;
     for (const c of courses) {
       if (c.weekday !== weekday || !c.weeks.includes(week)) continue;
       const p = periods[c.startPeriod - 1];

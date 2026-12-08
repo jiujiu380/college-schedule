@@ -99,7 +99,7 @@ export function ScheduleProvider({ children }: { children: React.ReactNode }) {
         if (!(await isNotifyEnabled())) return;
         const lead = await getLeadMinutes();
         const table = tables.find((x) => x.id === activeId) ?? tables[0];
-        if (table) await scheduleClassReminders(table.courses, table.periods, { leadMinutes: lead });
+        if (table) await scheduleClassReminders(table.courses, table.periods, { leadMinutes: lead, startDate: table.startDate, totalWeeks: table.totalWeeks });
       } catch {
         // 排期失败不影响启动
       }
